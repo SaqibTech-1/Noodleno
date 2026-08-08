@@ -1,0 +1,6 @@
+{
+  "name": "Noodleno - Fine Chinese Dining",
+  "description": "Modern, premium, and elegant Chinese dining experience featuring authentic hand-crafted noodles, dumplings, signature dishes, table reservation, and interactive menu.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

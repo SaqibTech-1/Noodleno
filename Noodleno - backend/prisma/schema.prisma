@@ -1,0 +1,257 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlserver"
+}
+// ---------------------- Models -------------------------  
+
+// ------------ USER -----------------
+
+model User {
+  id       Int      @id @default(autoincrement())
+  name     String
+  email    String   @unique
+  phone    String?  @unique
+  password String
+  role     String   @default("CUSTOMER") // "CUSTOMER" | "ADMIN" | "SUPER_ADMIN"
+
+  addresses Address[]
+  orders    Order[]
+  reviews   Review[]
+  tokens    RefreshToken[]
+
+  createdAt DateTime @default(now())
+  UpdatedAt DateTime @updatedAt
+}
+
+// ─── Address ─────────────────────────────────────────
+
+model Address {
+  id        Int     @id @default(autoincrement())
+  userId    Int
+  label     String 
+  street    String
+  city      String
+  area      String?
+  isDefault Boolean @default(false)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  orders Order[]
+
+  createdAt DateTime @default(now())
+  UpdatedAt DateTime @updatedAt
+}
+
+// ─── Branch ──────────────────────────────────────────
+
+model Branch {
+  id          Int     @id @default(autoincrement())
+  name        String
+  address     String
+  phone       String
+  openingTime String
+  closingTime String
+  latitude    Float?
+  longitude   Float?
+
+  orders Order[]
+
+  createdAt DateTime @default(now())
+  UpdatedAt DateTime @updatedAt
+}
+
+// ─── Category ────────────────────────────────────────
+
+model Category {
+  id       Int      @id @default(autoincrement())
+  name     String
+  slug     String   @unique
+  image    String?
+  isActive Boolean  @default(true)
+
+  products Product[]
+
+  createdAt DateTime @default(now())
+  UpdatedAt DateTime @updatedAt
+}
+
+// ─── Product ─────────────────────────────────────────
+
+model Product {
+  id            Int      @id @default(autoincrement())
+  categoryId    Int
+  name          String
+  slug          String   @unique
+  description   String?
+  price         Decimal  @db.Decimal(10, 2)
+  image         String?
+  featured      Boolean  @default(false)
+  isAvailable   Boolean  @default(true)
+  chineseName   String?
+  spiceLevel    Int?
+  dietary       String?
+  ingredients   String?
+  calories      Int?
+  prepTimeMinutes Int?
+  fullStory     String?
+  isWinterOnly  Boolean? @default(false)
+  isSignature   Boolean? @default(false)
+
+  category   Category       @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  images     ProductImage[]
+  orderItems OrderItem[]
+
+  createdAt DateTime @default(now())
+  UpdatedAt DateTime @updatedAt
+}
+
+// ─── Product Images ───────────────────────────────────
+
+model ProductImage {
+  id        Int    @id @default(autoincrement())
+  productId Int
+  url       String
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+}
+
+// ─── Promo Code ──────────────────────────────────────
+
+model PromoCode {
+  id            Int       @id @default(autoincrement())
+  code          String    @unique
+  discountType  String    // "PERCENTAGE" | "FIXED"
+  discountValue Decimal   @db.Decimal(10, 2)
+  minOrderValue Decimal?  @db.Decimal(10, 2)
+  maxUses       Int?
+  usedCount     Int       @default(0)
+  isActive      Boolean   @default(true)
+  expiresAt     DateTime?
+
+  orders Order[]
+
+  createdAt DateTime @default(now())
+  UpdatedAt DateTime @updatedAt
+}
+
+// ─── Order ───────────────────────────────────────────
+
+model Order {
+  id          Int   @id @default(autoincrement())
+  userId      Int
+  branchId    Int?
+  addressId   Int?
+  promoCodeId Int?
+
+  orderType     String @default("DELIVERY") // "DELIVERY" | "TAKEAWAY" | "DINE_IN"
+  orderStatus   String @default("PENDING")  // "PENDING" | "CONFIRMED" | "PREPARING" | "READY" | "OUT_FOR_DELIVERY" | "DELIVERED" | "CANCELLED"
+  paymentStatus String @default("UNPAID")   // "UNPAID" | "PAID" | "REFUNDED"
+
+  subtotal    Decimal @db.Decimal(10, 2)
+  discount    Decimal @default(0) @db.Decimal(10, 2)
+  deliveryFee Decimal @default(0) @db.Decimal(10, 2)
+  total       Decimal @db.Decimal(10, 2)
+
+  notes String?
+
+  user      User       @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  branch    Branch?    @relation(fields: [branchId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  address   Address?   @relation(fields: [addressId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  promoCode PromoCode? @relation(fields: [promoCodeId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+
+  items  OrderItem[]
+  review Review?
+
+  createdAt DateTime @default(now())
+  UpdatedAt DateTime @updatedAt
+}
+
+// ─── Order Item ──────────────────────────────────────
+
+model OrderItem {
+  id         Int     @id @default(autoincrement())
+  orderId    Int
+  productId  Int
+  quantity   Int
+  unitPrice  Decimal @db.Decimal(10, 2)
+  totalPrice Decimal @db.Decimal(10, 2)
+
+  order   Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  createdAt DateTime @default(now())
+}
+
+// ─── Review ──────────────────────────────────────────
+
+model Review {
+  id      Int    @id @default(autoincrement())
+  userId  Int
+  orderId Int    @unique
+  rating  Int 
+  comment String?
+
+  user  User  @relation(fields: [userId], references: [id], onUpdate: NoAction, onDelete: NoAction)
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  UpdatedAt DateTime @updatedAt
+}
+
+// ─── Refresh Token ───────────────────────────────────
+
+model RefreshToken {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  token     String   @unique
+  expiresAt DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+}
+
+// ─── Newsletter ──────────────────────────────────────
+
+model Newsletter {
+  id       Int     @id @default(autoincrement())
+  email    String  @unique
+  isActive Boolean @default(true)
+
+  createdAt DateTime @default(now())
+}
+
+// ─── Page ────────────────────────────────────────────
+
+model Page {
+  id          Int       @id @default(autoincrement())
+  title       String
+  slug        String    @unique
+  description String?
+  isActive    Boolean   @default(true)
+  order       Int       @default(0)
+  contents    Content[]
+  createdAt   DateTime  @default(now())
+  UpdatedAt   DateTime  @updatedAt
+}
+
+// ─── Content ──────────────────────────────────────────
+
+model Content {
+  id        Int     @id @default(autoincrement())
+  key       String
+  title     String
+  value     String  @db.Text
+  type      String  @default("text")
+  pageId    Int?
+  page      Page?   @relation(fields: [pageId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  isPublic  Boolean @default(true)
+  UpdatedAt DateTime @updatedAt
+
+  @@unique([key, pageId])
+}

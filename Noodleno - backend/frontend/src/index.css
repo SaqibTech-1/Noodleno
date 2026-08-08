@@ -1,0 +1,83 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: 'Space Grotesk', sans-serif;
+}
+
+@layer base {
+  :root {
+    --bg-black: #121212;
+    --bg-charcoal: #1E1E1E;
+    --gold-primary: #D4A017;
+    --gold-light: #E6C280;
+    --warm-white: #F8F6F2;
+    --deep-red: #8B0000;
+  }
+  
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Space Grotesk', sans-serif !important;
+  }
+
+  body {
+    background-color: #121212;
+    color: #F8F6F2;
+    font-family: 'Space Grotesk', sans-serif !important;
+  }
+}
+
+/* Custom Scrollbar for luxury feel */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #121212;
+}
+::-webkit-scrollbar-thumb {
+  background: #2A2A2A;
+  border-radius: 4px;
+  border: 1px solid rgba(212, 160, 23, 0.2);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #D4A017;
+}
+
+/* Gold glow utilities */
+.gold-glow {
+  box-shadow: 0 0 25px rgba(212, 160, 23, 0.25);
+}
+
+.gold-glow-sm {
+  box-shadow: 0 0 12px rgba(212, 160, 23, 0.2);
+}
+
+.gold-gradient-text {
+  background: linear-gradient(135deg, #FFF0CA 0%, #D4A017 50%, #B8860B 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.gold-border-gradient {
+  border-image: linear-gradient(135deg, rgba(212, 160, 23, 0.8), rgba(212, 160, 23, 0.1)) 1;
+}
+
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-8px) rotate(1deg); }
+}
+
+.animate-float {
+  animation: floatSlow 6s ease-in-out infinite;
+}
+
+@keyframes pulseGlow {
+  0%, 100% { opacity: 0.3; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(1.05); }
+}
+
+.animate-pulse-glow {
+  animation: pulseGlow 4s ease-in-out infinite;
+}
+
